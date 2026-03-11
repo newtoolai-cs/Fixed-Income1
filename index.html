@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Profile Growth Animation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .scene {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ===== GREEN SCREEN ===== */
+  .green-screen {
+    position: absolute; inset: 0;
+    background: #00FF00;
+    z-index: 0;
+  }
+
+  /* ===== NEON X ===== */
+  .x-layer {
+    position: absolute; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .x-layer svg {
+    position: absolute;
+    width: 100%; height: 100%;
+  }
+
+  /* Fast light dots */
+  .dot {
+    position: absolute;
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    z-index: 3;
+    box-shadow: 0 0 16px 6px rgba(255,255,255,.8), 0 0 35px 12px rgba(79,172,254,.5);
+  }
+
+  .dot1 { animation: dotA 2s ease-in-out infinite; }
+  .dot2 { animation: dotB 2s ease-in-out infinite 1s; }
+
+  @keyframes dotA {
+    0%   { left: -2%;  top: 30%;  opacity: 0; }
+    8%   { opacity: .95; }
+    50%  { left: 47%;  top: 58%;  opacity: .95; }
+    92%  { opacity: .95; }
+    100% { left: -2%;  top: 86%;  opacity: 0; }
+  }
+  @keyframes dotB {
+    0%   { left: 98%;  top: 30%;  opacity: 0; }
+    8%   { opacity: .95; }
+    50%  { left: 49%;  top: 58%;  opacity: .95; }
+    92%  { opacity: .95; }
+    100% { left: 98%;  top: 86%;  opacity: 0; }
+  }
+
+  /* ===== PROFILE CARD ===== */
+  .card {
+    position: absolute;
+    top: 2.5vh; left: 50%;
+    transform: translateX(-50%);
+    width: 80%; max-width: 420px;
+    background: rgba(18, 18, 22, .96);
+    border-radius: 22px;
+    padding: 3.5vh 4vw 3vh;
+    z-index: 10;
+    text-align: center;
+    box-shadow: 0 6px 30px rgba(0,0,0,.5);
+    transition: transform .3s ease, opacity .3s ease;
+  }
+
+  .card.hide {
+    transform: translateX(-50%) translateY(-15px) scale(.92);
+    opacity: 0;
+  }
+
+  .av-wrap {
+    position: relative;
+    width: 9vh; height: 9vh;
+    max-width: 80px; max-height: 80px;
+    margin: 0 auto 1vh;
+  }
+
+  .av {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    border: 3px solid #444;
+    background: #2a2a2e;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .av-i {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5vh; font-weight: 800; color: #fff;
+  }
+
+  .badge {
+    position: absolute;
+    bottom: -2px; right: -2px;
+    width: 2.8vh; height: 2.8vh;
+    max-width: 26px; max-height: 26px;
+    background: #20D5EC;
+    border-radius: 50%;
+    border: 3px solid rgba(18,18,22,.96);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .badge svg { width: 55%; height: 55%; fill: #fff; }
+
+  .uname {
+    color: #fff;
+    font-size: 2.4vh; font-weight: 700;
+    margin-bottom: 1.8vh;
+  }
+
+  .stats { display: flex; justify-content: space-around; }
+  .st { flex: 1; text-align: center; }
+
+  .st-n {
+    color: #fff;
+    font-size: 2.6vh; font-weight: 800;
+    display: block; line-height: 1.2;
+  }
+
+  .st-n.hl { color: #20D5EC; }
+
+  .st-l {
+    color: rgba(255,255,255,.5);
+    font-size: 1.5vh;
+    display: block; margin-top: 2px;
+  }
+
+  /* ===== BOUNCING BALL ===== */
+  .bubble {
+    position: absolute;
+    width: 6vh; height: 6vh;
+    max-width: 52px; max-height: 52px;
+    border-radius: 50%;
+    z-index: 5;
+    border: 3px solid rgba(50,50,60,.8);
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,.5);
+    will-change: left, top;
+  }
+
+  .bubble .av-i { font-size: 2.2vh; }
+
+  /* ===== EMOJI ===== */
+  .emo {
+    position: absolute;
+    top: 34%; left: 50%;
+    transform: translateX(-50%);
+    font-size: 5.5vh;
+    z-index: 8;
+    display: none;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.35));
+  }
+
+  .emo.on {
+    display: block;
+    animation: emoPop .45s ease-out forwards;
+  }
+
+  @keyframes emoPop {
+    0%   { transform: translateX(-50%) scale(0); opacity: 0; }
+    60%  { transform: translateX(-50%) scale(1.15); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+
+  /* ===== FLASH ===== */
+  .flash {
+    position: absolute; inset: 0;
+    background: #fff;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+  }
+  .flash.on { opacity: .7; }
+
+  /* ===== MOTION PERMISSION BUTTON ===== */
+  .motion-btn {
+    position: absolute;
+    bottom: 3vh; left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    background: rgba(32, 213, 236, 0.9);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(32, 213, 236, 0.4);
+    backdrop-filter: blur(10px);
+    transition: opacity .3s, transform .3s;
+  }
+
+  .motion-btn:active {
+    transform: translateX(-50%) scale(0.95);
+  }
+
+  .motion-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(20px);
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+  <div class="green-screen"></div>
+
+  <!-- NEON X -->
+  <div class="x-layer">
+    <svg viewBox="0 0 540 960" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow1" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow2" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="18"/>
+        </filter>
+        <filter id="glow3" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- LEFT CHEVRON ">" -->
+      <polyline points="-40,280 230,555 -40,830"
+        fill="none" stroke="#6477ff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"
+        opacity=".2" filter="url(#glow2)">
+        <animate attributeName="opacity" values=".15;.3;.15" dur="2.5s" repeatCount="indefinite"/>
+      </polyline>
+      <polyline points="-40,280 230,555 -40,830"
+        fill="none" stroke="#6e8aff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"
+        filter="url(#glow1)">
+        <animate attributeName="opacity" values=".6;1;.6" dur="2.5s" repeatCount="indefinite"/>
+      </polyline>
+      <polyline points="-10,310 220,555 -10,800"
+        fill="none" stroke="#a8b8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+        opacity=".5" filter="url(#glow3)">
+        <animate attributeName="opacity" values=".35;.65;.35" dur="2.5s" repeatCount="indefinite" begin=".3s"/>
+      </polyline>
+
+      <!-- RIGHT CHEVRON "<" -->
+      <polyline points="580,280 310,555 580,830"
+        fill="none" stroke="#00c8ff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"
+        opacity=".2" filter="url(#glow2)">
+        <animate attributeName="opacity" values=".15;.3;.15" dur="2.5s" repeatCount="indefinite" begin=".6s"/>
+      </polyline>
+      <polyline points="580,280 310,555 580,830"
+        fill="none" stroke="#00dcff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"
+        filter="url(#glow1)">
+        <animate attributeName="opacity" values=".6;1;.6" dur="2.5s" repeatCount="indefinite" begin=".6s"/>
+      </polyline>
+      <polyline points="550,310 320,555 550,800"
+        fill="none" stroke="#80eeff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+        opacity=".5" filter="url(#glow3)">
+        <animate attributeName="opacity" values=".35;.65;.35" dur="2.5s" repeatCount="indefinite" begin=".9s"/>
+      </polyline>
+
+      <!-- Center glow -->
+      <circle cx="270" cy="555" r="20" fill="white" opacity=".15" filter="url(#glow2)">
+        <animate attributeName="opacity" values=".1;.25;.1" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+
+    <div class="dot dot1"></div>
+    <div class="dot dot2"></div>
+  </div>
+
+  <div class="emo" id="emo"></div>
+
+  <!-- Profile card -->
+  <div class="card" id="card">
+    <div class="av-wrap">
+      <div class="av"><div class="av-i" id="avI"></div></div>
+      <div class="badge" id="badge">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+    </div>
+    <div class="uname" id="uname"></div>
+    <div class="stats">
+      <div class="st">
+        <span class="st-n" id="sFollowing">0</span>
+        <span class="st-l">Following</span>
+      </div>
+      <div class="st">
+        <span class="st-n hl" id="sFollowers">0</span>
+        <span class="st-l">Followers</span>
+      </div>
+      <div class="st">
+        <span class="st-n" id="sLikes">0</span>
+        <span class="st-l">Likes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bouncing ball -->
+  <div class="bubble" id="bubble">
+    <div class="av-i" id="bI"></div>
+  </div>
+
+  <!-- Motion permission button (iOS requires user gesture) -->
+  <button class="motion-btn" id="motionBtn">Tap to enable tilt control</button>
+
+  <div class="flash" id="flash"></div>
+</div>
+
+<script>
+// ========== PROFILES ==========
+const P = [
+  { name:"Jake Mitchell", i:"JM", c:"#4A90D9", v:true,  e:null,
+    fs:2800,fe:3400, ws:780000,we:1100000, ls:130500,le:179700, d:4500 },
+  { name:"Bree Collins", i:"BC", c:"#E06B8D", v:true,  e:"\uD83D\uDE2D",
+    fs:55,fe:96, ws:24000,we:45900, ls:2000,le:4000, d:4500 },
+  { name:"Tyler Brooks", i:"TB", c:"#7B8CDE", v:false, e:null,
+    fs:90,fe:108, ws:8800,we:10600, ls:2600,le:3200, d:4500 },
+  { name:"Madison Riley", i:"MR", c:"#D4A843", v:false, e:null,
+    fs:338,fe:414, ws:41200,we:51000, ls:42800,le:53000, d:4500 },
+  { name:"Connor Hayes", i:"CH", c:"#50C878", v:true,  e:null,
+    fs:340,fe:439, ws:207200,we:273700, ls:27800,le:36700, d:4500 }
+];
+
+const $ = id => document.getElementById(id);
+const avI=$('avI'), badge=$('badge'), uname=$('uname'),
+      sF=$('sFollowing'), sW=$('sFollowers'), sL=$('sLikes'),
+      bI=$('bI'), card=$('card'), emo=$('emo'), flash=$('flash'),
+      bubbleEl=$('bubble'), sceneEl=$('scene'), motionBtn=$('motionBtn');
+
+let ci=0, afId=null;
+
+function fmt(n){
+  if(n>=1e6) return (n/1e6).toFixed(1)+'M';
+  if(n>=1e3) return (n/1e3).toFixed(1)+'K';
+  return Math.round(n)+'';
+}
+
+function count(p){
+  const t0=performance.now(), dur=p.d;
+  const ease=t=>t*(2-t);
+  function tick(now){
+    const r=Math.min((now-t0)/dur,1), pr=ease(r);
+    sF.textContent=fmt(p.fs+(p.fe-p.fs)*pr);
+    sW.textContent=fmt(p.ws+(p.we-p.ws)*pr);
+    sL.textContent=fmt(p.ls+(p.le-p.ls)*pr);
+    if(r<1) afId=requestAnimationFrame(tick);
+  }
+  if(afId) cancelAnimationFrame(afId);
+  afId=requestAnimationFrame(tick);
+}
+
+// ================================================================
+//  BOUNCING BALL — upper arms only, then free-fall
+//  + tilt/mouse control for horizontal offset
+// ================================================================
+
+function leftUpperX(y)  { return -0.074 + (y - 0.292) * 1.748; }
+function rightUpperX(y) { return  1.074 - (y - 0.292) * 1.748; }
+
+// Build bounce path: zigzag on UPPER arms only, then straight free-fall
+function buildBouncePath(startRight) {
+  const pts = [];
+  pts.push({ x: 0.50, y: 0.28, t: 0 }); // start center below card
+
+  // Upper V bounces (5 bounces alternating sides)
+  const yHits = [0.37, 0.43, 0.48, 0.53, 0.57];
+  let goRight = startRight;
+  let t = 0;
+  for (let i = 0; i < yHits.length; i++) {
+    const segDur = 260 - i * 28; // accelerating: 260→148ms
+    t += segDur;
+    const y = yHits[i];
+    const x = goRight
+      ? rightUpperX(y) - 0.04  // land just inside right arm
+      : leftUpperX(y) + 0.04;  // land just inside left arm
+    pts.push({ x: Math.max(0.06, Math.min(0.94, x)), y, t });
+    goRight = !goRight;
+  }
+
+  // Pass through center X
+  t += 100;
+  pts.push({ x: 0.50, y: 0.59, t });
+
+  // FREE-FALL straight down — no lower arm bounces
+  t += 200;
+  pts.push({ x: 0.50, y: 0.72, t });
+
+  t += 200;
+  pts.push({ x: 0.50, y: 0.88, t });
+
+  t += 180;
+  pts.push({ x: 0.50, y: 1.05, t }); // off screen
+
+  return pts;
+}
+
+// Easing functions
+function gravityEase(t) { return t * t; }
+function bounceEaseX(t) { return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; }
+
+let bouncePath = [];
+let bounceStart = 0;
+let ballAnimFrame = null;
+let cycleCount = 0;
+
+// ================================================================
+//  TILT / MOUSE CONTROL
+//  tiltOffset: -1 (full left) to +1 (full right), 0 = neutral
+//  Applied additively to ball x-position
+// ================================================================
+let tiltOffset = 0;
+let gyroActive = false; // true once we receive a real gyro event with data
+
+// Phone gyroscope: deviceorientation gamma = left/right tilt (-90 to 90)
+function onDeviceOrientation(e) {
+  if (e.gamma !== null && e.gamma !== 0) {
+    gyroActive = true; // real gyro data received
+    tiltOffset = Math.max(-1, Math.min(1, (e.gamma || 0) / 45));
+  }
+}
+
+// Desktop fallback: mouse/touch x position
+function onMouseMove(e) {
+  if (gyroActive) return; // prefer real gyro data
+  const x = e.clientX / window.innerWidth; // 0..1
+  tiltOffset = (x - 0.5) * 2; // -1..+1
+}
+
+// Touch fallback for phones without gyro
+function onTouchMove(e) {
+  if (gyroActive) return;
+  const touch = e.touches[0];
+  if (touch) {
+    const x = touch.clientX / window.innerWidth;
+    tiltOffset = (x - 0.5) * 2;
+  }
+}
+
+// iOS 13+ requires permission request via user gesture
+motionBtn.addEventListener('click', async () => {
+  if (typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function') {
+    try {
+      const perm = await DeviceOrientationEvent.requestPermission();
+      if (perm === 'granted') {
+        window.addEventListener('deviceorientation', onDeviceOrientation);
+      }
+    } catch (err) {
+      console.log('Motion permission denied');
+    }
+  } else if (window.DeviceOrientationEvent) {
+    // Android / desktop — no permission needed
+    window.addEventListener('deviceorientation', onDeviceOrientation);
+  }
+  motionBtn.classList.add('hidden');
+});
+
+// Auto-setup: always add mouse+touch listeners; gyro depends on platform
+(function checkMotion() {
+  // Mouse + touch always active (gyro overrides when real data arrives)
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
+
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    // No gyro API — mouse/touch only, hide button
+    motionBtn.classList.add('hidden');
+  } else if (typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    // Android / desktop — auto-enable gyro listener, hide button
+    window.addEventListener('deviceorientation', onDeviceOrientation);
+    motionBtn.classList.add('hidden');
+  }
+  // iOS 13+: button stays visible for user to grant permission
+})();
+
+// ================================================================
+
+function resetBall() {
+  bouncePath = buildBouncePath(cycleCount % 2 === 0);
+  cycleCount++;
+  bounceStart = performance.now();
+  bubbleEl.style.opacity = '1';
+}
+
+function ballTick(now) {
+  const elapsed = now - bounceStart;
+  const path = bouncePath;
+  const totalDur = path[path.length - 1].t;
+
+  // Loop
+  if (elapsed >= totalDur) {
+    resetBall();
+    ballAnimFrame = requestAnimationFrame(ballTick);
+    return;
+  }
+
+  // Find segment
+  let segIdx = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    if (elapsed >= path[i].t && elapsed < path[i + 1].t) {
+      segIdx = i;
+      break;
+    }
+  }
+
+  const from = path[segIdx];
+  const to = path[segIdx + 1];
+  const segDur = to.t - from.t;
+  const segElapsed = elapsed - from.t;
+  const rawT = Math.min(segElapsed / segDur, 1);
+
+  const yT = gravityEase(rawT);
+  const xT = bounceEaseX(rawT);
+
+  let bx = from.x + (to.x - from.x) * xT;
+  const by = from.y + (to.y - from.y) * yT;
+
+  // Apply tilt offset (stronger influence during free-fall, subtle during bounces)
+  const isFreefall = by > 0.59;
+  const tiltStrength = isFreefall ? 0.25 : 0.12;
+  bx += tiltOffset * tiltStrength;
+  bx = Math.max(0.04, Math.min(0.96, bx)); // clamp to screen
+
+  // Position DOM
+  const sw = sceneEl.clientWidth;
+  const sh = sceneEl.clientHeight;
+  const bw = bubbleEl.offsetWidth;
+  const bh = bubbleEl.offsetHeight;
+  bubbleEl.style.left = (bx * sw - bw / 2) + 'px';
+  bubbleEl.style.top  = (by * sh - bh / 2) + 'px';
+
+  // Fade near bottom
+  if (by > 0.88) {
+    bubbleEl.style.opacity = Math.max(0, (1.05 - by) / 0.17).toFixed(2);
+  } else {
+    bubbleEl.style.opacity = '1';
+  }
+
+  ballAnimFrame = requestAnimationFrame(ballTick);
+}
+
+function startBall() {
+  if (ballAnimFrame) cancelAnimationFrame(ballAnimFrame);
+  resetBall();
+  ballAnimFrame = requestAnimationFrame(ballTick);
+}
+
+// ========== LOAD PROFILE ==========
+function load(idx){
+  const p = P[idx];
+  avI.textContent = p.i;
+  avI.style.background = `linear-gradient(135deg,${p.c},${p.c}cc)`;
+  bI.textContent = p.i;
+  bI.style.background = `linear-gradient(135deg,${p.c}bb,${p.c}77)`;
+  badge.style.display = p.v ? 'flex' : 'none';
+  uname.textContent = p.name;
+  if (p.e) {
+    emo.textContent = p.e;
+    emo.classList.remove('on');
+    void emo.offsetWidth;
+    emo.classList.add('on');
+  } else {
+    emo.classList.remove('on');
+  }
+  count(p);
+  resetBall();
+}
+
+// ========== TRANSITION ==========
+function next(){
+  flash.classList.add('on');
+  card.classList.add('hide');
+  setTimeout(() => flash.classList.remove('on'), 150);
+  setTimeout(() => {
+    ci = (ci + 1) % P.length;
+    load(ci);
+    card.classList.remove('hide');
+  }, 350);
+}
+
+// ========== INIT ==========
+load(0);
+startBall();
+setInterval(next, 5000);
+</script>
+</body>
+</html>
